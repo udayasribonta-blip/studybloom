@@ -72,6 +72,35 @@ const frontEndPdfs = [
   { title: "Online Quiz App", file: "Online_Quiz_App.pdf" },
 ];
 
+const previousPapers = {
+  "OOPs through Java": [
+    { title: "Java Previous Question Papers", file: "Java-Papers.pdf" },
+  ],
+  "Embedded Systems with IoT": [
+    { title: "IoT Previous Question Papers", file: "IOT-PAPERS.pdf" },
+  ],
+  "Mathematics for DS & Analytics": [
+    { title: "Mathematics for DS & Analytics Previous Papers", file: "Maths with DA - Papers.pdf" },
+  ],
+  "Operating Systems": [
+    { title: "Operating Systems Previous Question Papers", file: "Os-Papers.pdf" },
+  ],
+  "AI & Machine Learning": [
+    { title: "AI & Machine Learning Previous Question Papers", file: "Aiml-Papers.pdf" },
+  ],
+};
+
+const subjectFolders = {
+  "OOPs through Java": "oops-through-java",
+  "Embedded Systems with IoT": "embedded-systems-with-iot",
+  "Mathematics for DS & Analytics": "mathematics-for-ds-analytics",
+  "Operating Systems": "operating-systems",
+  "AI & Machine Learning": "ai-machine-learning",
+};
+
+const getPdfPath = (pdf) =>
+  `${import.meta.env.BASE_URL}pdfs/${pdf.folder || "front-end"}/${encodeURIComponent(pdf.file)}`;
+
 function Answer({ text, pointwise = false }) {
   if (pointwise) {
     const points = text
@@ -371,23 +400,55 @@ function StudyTutor() {
 
 export default function App() {
   const [dark, setDark] = useState(false);
+  const [appFullscreen, setAppFullscreen] = useState(false);
   const [subject, setSubject] = useState(subjects[0]);
   const [mark, setMark] = useState(2);
   const [search, setSearch] = useState("");
   const [topic, setTopic] = useState("");
   const [view, setView] = useState({ open: false, version: 0 });
   const [activePdf, setActivePdf] = useState(null);
+  const [showPreviousPapers, setShowPreviousPapers] = useState(false);
+  const [pdfMinimized, setPdfMinimized] = useState(false);
 
   const topics = importantTopics[subject] || [];
   const text = search.trim().toLowerCase();
+  const browsingPapers = showPreviousPapers && !text && subject !== "Front End";
 
   const showAll = (open) => {
     setView({ open, version: view.version + 1 });
   };
 
+  const openPdf = (pdf) => {
+    setActivePdf(pdf);
+    setPdfMinimized(false);
+  };
+
+  const closePdf = () => {
+    setActivePdf(null);
+    setPdfMinimized(false);
+  };
+
+  const toggleAppFullscreen = async () => {
+    if (document.fullscreenElement) {
+      await document.exitFullscreen?.();
+      return;
+    }
+    try {
+      await document.documentElement.requestFullscreen?.();
+    } catch {
+      // Full-width layout still uses the complete available browser window.
+    }
+  };
+
   useEffect(() => {
     document.body.className = dark ? "dark" : "";
   }, [dark]);
+
+  useEffect(() => {
+    const syncFullscreenState = () => setAppFullscreen(Boolean(document.fullscreenElement));
+    document.addEventListener("fullscreenchange", syncFullscreenState);
+    return () => document.removeEventListener("fullscreenchange", syncFullscreenState);
+  }, []);
 
   const list = questions.filter((item) => {
     if (text) {
@@ -430,9 +491,14 @@ export default function App() {
       <main>
         <header>
           <h1>StudyBloom 🌷</h1>
-          <button onClick={() => setDark(!dark)}>
-            {dark ? "☀️ Day" : "🌙 Night"}
-          </button>
+          <div className="header-actions">
+            <button onClick={toggleAppFullscreen}>
+              {appFullscreen ? "↙ Exit Full Screen" : "⛶ Full Screen"}
+            </button>
+            <button onClick={() => setDark(!dark)}>
+              {dark ? "☀️ Day" : "🌙 Night"}
+            </button>
+          </div>
         </header>
 
         <input
@@ -452,12 +518,27 @@ export default function App() {
                   onClick={() => {
                     setSubject(item);
                     setTopic("");
+                    setShowPreviousPapers(false);
                   }}
                 >
                   {item}
                 </button>
               ))}
             </nav>
+
+            {subject !== "Front End" && (
+              <nav>
+                <button
+                  className={showPreviousPapers ? "on" : ""}
+                  onClick={() => {
+                    setShowPreviousPapers(!showPreviousPapers);
+                    setTopic("");
+                  }}
+                >
+                  📄 Previous Question Papers
+                </button>
+              </nav>
+            )}
 
             {topics.length > 0 && (
               <nav>
@@ -502,10 +583,10 @@ export default function App() {
                 {frontEndPdfs.map((pdf) => (
                   <li key={pdf.file}>
                     <a
-                      href={`/pdfs/front-end/${encodeURIComponent(pdf.file)}`}
+                      href={getPdfPath(pdf)}
                       onClick={(event) => {
                         event.preventDefault();
-                        setActivePdf(pdf);
+                        openPdf(pdf);
                       }}
                     >
                       📄 {pdf.title}
@@ -519,7 +600,27 @@ export default function App() {
           </section>
         )}
 
-        {list.length > 0 && (
+        {browsingPapers && (
+          <section className="pdf-library" aria-labelledby="previous-papers-title">
+            <h2 id="previous-papers-title">📚 {subject} — Previous Question Papers</h2>
+            {(previousPapers[subject] || []).length > 0 ? (
+              <ul>
+                {previousPapers[subject].map((pdf) => (
+                  <li key={pdf.file}>
+                    <button className="paper-link" type="button" onClick={() => openPdf({ ...pdf, folder: pdf.folder || subjectFolders[subject] })}>
+                      📄 {pdf.title}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="pdf-empty">No previous question papers added yet.</p>
+            )}
+            <button type="button" onClick={() => setShowPreviousPapers(false)}>← Back to Questions</button>
+          </section>
+        )}
+
+        {!browsingPapers && list.length > 0 && (
           <nav>
             <button onClick={() => showAll(!view.open)}>
               {view.open ? "➖ Collapse all" : "➕ Expand all"}
@@ -527,7 +628,7 @@ export default function App() {
           </nav>
         )}
 
-        {list.map((item) => (
+        {!browsingPapers && list.map((item) => (
           <details key={`${item.id}-${view.version}`} open={view.open}>
             <summary>
               {item.q}
@@ -601,7 +702,7 @@ export default function App() {
           </details>
         ))}
 
-        {list.length === 0 && !(subject === "Front End" && !text) && (
+        {!browsingPapers && list.length === 0 && !(subject === "Front End" && !text) && (
           <p className="empty">
             {text
               ? "No results found 🥺"
@@ -611,21 +712,29 @@ export default function App() {
         <StudyTutor />
       </main>
       {activePdf && (
-        <section className="pdf-viewer" aria-label={`${activePdf.title} PDF viewer`}>
+        <section
+          className={`pdf-viewer${pdfMinimized ? " minimized" : ""}`}
+          aria-label={`${activePdf.title} PDF viewer`}
+        >
           <div className="pdf-viewer-toolbar">
-            <button type="button" onClick={() => setActivePdf(null)}>← Back to StudyBloom</button>
+            <button type="button" onClick={closePdf}>← Back to StudyBloom</button>
             <strong>{activePdf.title}</strong>
-            <a
-              className="pdf-download"
-              href={`/pdfs/front-end/${encodeURIComponent(activePdf.file)}`}
-              download={activePdf.file}
-            >
-              ⬇ Download PDF
-            </a>
+            <div className="pdf-viewer-actions">
+              <button type="button" onClick={() => setPdfMinimized(!pdfMinimized)}>
+                {pdfMinimized ? "⛶ Maximize" : "− Minimize"}
+              </button>
+              <a
+                className="pdf-download"
+                href={getPdfPath(activePdf)}
+                download={activePdf.file}
+              >
+                ⬇ Download PDF
+              </a>
+            </div>
           </div>
           <iframe
             title={activePdf.title}
-            src={`/pdfs/front-end/${encodeURIComponent(activePdf.file)}`}
+            src={getPdfPath(activePdf)}
           />
         </section>
       )}
