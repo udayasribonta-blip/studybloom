@@ -27,6 +27,20 @@ small { display: block; opacity: .7; }
 details p { white-space: pre-line; line-height: 1.6; }
 img { max-width: 100%; border-radius: 12px; }
 .empty { text-align: center; font-size: 1.2rem; }
+.pdf-library { margin: 18px 0; padding: 18px; text-align: left; background: var(--card); border: 2px solid var(--soft); border-radius: 18px; }
+.pdf-library h2 { margin: 0 0 6px; font-size: 1.25rem; }
+.pdf-library p { line-height: 1.55; }
+.pdf-library ul { list-style: none; margin: 14px 0 0; padding: 0; }
+.pdf-library li + li { margin-top: 8px; }
+.pdf-library a { display: block; padding: 10px 12px; color: var(--text); text-decoration: none; background: color-mix(in srgb, var(--soft) 24%, var(--card)); border-radius: 10px; overflow-wrap: anywhere; }
+.pdf-library a:hover { outline: 2px solid var(--accent); }
+.pdf-library .pdf-empty { margin-top: 12px; opacity: .8; }
+.pdf-viewer { position: fixed; inset: 0; z-index: 50; display: flex; flex-direction: column; background: var(--card); color: var(--text); }
+.pdf-viewer-toolbar { display: flex; align-items: center; gap: 16px; min-height: 58px; padding: 8px 16px; border-bottom: 2px solid var(--soft); text-align: left; }
+.pdf-viewer-toolbar strong { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pdf-download { flex: 0 0 auto; padding: 8px 14px; border: 2px solid var(--soft); border-radius: 999px; background: var(--accent); color: var(--text); font-weight: 700; text-decoration: none; white-space: nowrap; }
+.pdf-viewer iframe { flex: 1; width: 100%; min-height: 0; border: 0; background: #fff; }
+@media (max-width: 520px) { .pdf-viewer-toolbar { flex-wrap: wrap; } .pdf-viewer-toolbar strong { order: 3; flex: 1 0 100%; } }
 h1 { font-family: Pacifico, cursive; font-weight: 400; font-size: 2.6rem; color: #a855f7; text-shadow: 3px 3px 0 var(--soft); }
 pre { background: #0d0d0d; color: #fff; padding: 14px 18px; border-radius: 12px; overflow-x: auto;
   font-family: Consolas, "Courier New", monospace; line-height: 1.5; }

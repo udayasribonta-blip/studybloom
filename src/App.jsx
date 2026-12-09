@@ -50,6 +50,28 @@ const importantTopics = {
   "AI & Machine Learning": [],
 };
 
+const frontEndPdfs = [
+  { title: "FEDF DB-M4 (Part-1)", file: "FEDF DB-M4 (Part-1).pdf" },
+  { title: "FEDF DB-M4 (Part-2)", file: "FEDF DB-M4 (Part-2).pdf" },
+  { title: "FEDF DB-M4 (Part-3)", file: "FEDF DB-M4 (Part-3).pdf" },
+  { title: "FEDF DB-M4 (Part-4)", file: "FEDF DB-M4 (Part-4).pdf" },
+  { title: "FEDF DB-M4 (Part-5)", file: "FEDF DB-M4 (Part-5).pdf" },
+  { title: "FEDF DB-M4 (Part-6)", file: "FEDF DB-M4 (Part-6).pdf" },
+  { title: "FEDF DB-M4 (Part-7)", file: "FEDF DB-M4 (Part-7).pdf" },
+  { title: "FEDF DB-M4 (Part-8)", file: "FEDF DB-M4 (Part-8).pdf" },
+  { title: "FEDF DB-M4 (Part-9)", file: "FEDF DB-M4 (Part-9).pdf" },
+  { title: "FEDF React M-3 (Part-5)", file: "FEDF React M-3 (Part-5).pdf" },
+  { title: "FEDF React-M3 (Part-6)", file: "FEDF React-M3 (Part-6).pdf" },
+  { title: "FEDF React-M3 (Part-7)", file: "FEDF React-M3 (Part-7).pdf" },
+  { title: "FEDF React-M3 (Part-8)", file: "FEDF React-M3 (Part-8).pdf" },
+  { title: "FEDF React-M3 (Part-9)", file: "FEDF React-M3 (Part-9).pdf" },
+  { title: "FEDF React-M3 (Part-10)", file: "FEDF React-M3 (Part-10).pdf" },
+  { title: "FEDF React-M3 (Part-11)", file: "FEDF React-M3 (Part-11).pdf" },
+  { title: "FEDF React-M3 (Part-12)", file: "FEDF React-M3 (Part-12).pdf" },
+  { title: "FEDF React-M3 2(Part-9)", file: "FEDF React-M3 2(Part-9).pdf" },
+  { title: "Online Quiz App", file: "Online_Quiz_App.pdf" },
+];
+
 function Answer({ text, pointwise = false }) {
   if (pointwise) {
     const points = text
@@ -354,6 +376,7 @@ export default function App() {
   const [search, setSearch] = useState("");
   const [topic, setTopic] = useState("");
   const [view, setView] = useState({ open: false, version: 0 });
+  const [activePdf, setActivePdf] = useState(null);
 
   const topics = importantTopics[subject] || [];
   const text = search.trim().toLowerCase();
@@ -470,6 +493,32 @@ export default function App() {
           </>
         )}
 
+        {!text && subject === "Front End" && (
+          <section className="pdf-library" aria-labelledby="pdf-library-title">
+            <h2 id="pdf-library-title">📚 Front End Study PDFs</h2>
+            <p>Exam time lo mee lab reference PDFs ikkada open chesi chaduvukovachu.</p>
+            {frontEndPdfs.length > 0 ? (
+              <ul>
+                {frontEndPdfs.map((pdf) => (
+                  <li key={pdf.file}>
+                    <a
+                      href={`/pdfs/front-end/${encodeURIComponent(pdf.file)}`}
+                      onClick={(event) => {
+                        event.preventDefault();
+                        setActivePdf(pdf);
+                      }}
+                    >
+                      📄 {pdf.title}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="pdf-empty">PDFs inka add cheyaledu. Mee files vachaka ikkada list lo add chestha.</p>
+            )}
+          </section>
+        )}
+
         {list.length > 0 && (
           <nav>
             <button onClick={() => showAll(!view.open)}>
@@ -552,15 +601,34 @@ export default function App() {
           </details>
         ))}
 
-        {list.length === 0 && (
+        {list.length === 0 && !(subject === "Front End" && !text) && (
           <p className="empty">
             {text
               ? "No results found 🥺"
-              : "Questions inka add cheyaledu 🌱"}
+              : "Questions not added yet 🌱"}
           </p>
         )}
         <StudyTutor />
       </main>
+      {activePdf && (
+        <section className="pdf-viewer" aria-label={`${activePdf.title} PDF viewer`}>
+          <div className="pdf-viewer-toolbar">
+            <button type="button" onClick={() => setActivePdf(null)}>← Back to StudyBloom</button>
+            <strong>{activePdf.title}</strong>
+            <a
+              className="pdf-download"
+              href={`/pdfs/front-end/${encodeURIComponent(activePdf.file)}`}
+              download={activePdf.file}
+            >
+              ⬇ Download PDF
+            </a>
+          </div>
+          <iframe
+            title={activePdf.title}
+            src={`/pdfs/front-end/${encodeURIComponent(activePdf.file)}`}
+          />
+        </section>
+      )}
     </>
   );
 }

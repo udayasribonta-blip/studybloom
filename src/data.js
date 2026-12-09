@@ -4,6 +4,7 @@ export const subjects = [
   "Mathematics for DS & Analytics",
   "Operating Systems",
   "AI & Machine Learning",
+  "Front End",
 ];
 
 export const marks = [2, 4, "5/6", 8, 9];
