@@ -75,3 +75,30 @@ export async function loadTutorMessages() {
 export async function saveTutorMessage(role, content) {
   return databaseRequest("tutor_messages", { method: "POST", body: [{ role, content }] });
 }
+
+export async function askTutor(payload) {
+  if (import.meta.env.DEV) {
+    const response = await fetch("/api/tutor", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+    const result = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(result.error || "Tutor request failed.");
+    return result;
+  }
+
+  const session = await getSupabaseSession();
+  const response = await fetch(`${supabaseUrl}/functions/v1/tutor`, {
+    method: "POST",
+    headers: {
+      apikey: supabaseAnonKey,
+      Authorization: `Bearer ${session.access_token}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(payload),
+  });
+  const result = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(result.error || result.message || "Tutor request failed.");
+  return result;
+}

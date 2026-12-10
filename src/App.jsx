@@ -11,7 +11,7 @@ import { aiml2 } from "./aiml2.js";
 import { aiml4 } from "./aiml4.js";
 import { aiml56 } from "./aiml56.js";
 import { aiml56Earlier } from "./aiml56-earlier.js";
-import { loadTutorMessages, saveTutorMessage, supabaseConfigured } from "./supabase.js";
+import { askTutor, loadTutorMessages, saveTutorMessage, supabaseConfigured } from "./supabase.js";
 
 const bySourceQuestionNumber = (items) => [...items].sort((a, b) => {
   const number = (item) => Number(item.q.match(/^Q(\d+)\./)?.[1] ?? 0);
@@ -336,13 +336,7 @@ function StudyTutor() {
           setStorageStatus(saveError.message || "Could not save this message.");
         }
       }
-      const response = await fetch('/api/tutor', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ question: text, image: selectedImage ? { dataUrl: selectedImage.dataUrl } : null, history }),
-      });
-      const result = await response.json();
-      if (!response.ok) throw new Error(result.error || 'Tutor request failed.');
+      const result = await askTutor({ question: text, image: selectedImage ? { dataUrl: selectedImage.dataUrl } : null, history });
       setMessages((previous) => [...previous, { role: 'assistant', content: result.answer }]);
       if (supabaseConfigured) {
         try {
