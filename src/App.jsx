@@ -395,6 +395,7 @@ function StudyTutor() {
 export default function App() {
   const [dark, setDark] = useState(false);
   const [appFullscreen, setAppFullscreen] = useState(false);
+  const [semester, setSemester] = useState("2-1");
   const [subject, setSubject] = useState(subjects[0]);
   const [mark, setMark] = useState(2);
   const [search, setSearch] = useState("");
@@ -407,6 +408,16 @@ export default function App() {
   const topics = importantTopics[subject] || [];
   const text = search.trim().toLowerCase();
   const browsingPapers = showPreviousPapers && !text && subject !== "Front End";
+  const semesterSubjects = semester === "2-1" ? subjects.slice(0, 6) : subjects.slice(6);
+
+  const selectSemester = (value) => {
+    if (value === semester) return;
+    setSemester(value);
+    setSubject(value === "2-1" ? subjects[0] : subjects[6]);
+    setTopic("");
+    setMark(2);
+    setShowPreviousPapers(false);
+  };
 
   const showAll = (open) => {
     setView({ open, version: view.version + 1 });
@@ -504,8 +515,20 @@ export default function App() {
 
         {!text && (
           <>
-            <nav>
-              {subjects.map((item) => (
+            <nav className="semester-nav" aria-label="Semester">
+              {["2-1", "2-2"].map((item) => (
+                <button
+                  key={item}
+                  className={item === semester ? "on" : ""}
+                  aria-pressed={item === semester}
+                  onClick={() => selectSemester(item)}
+                >
+                  {item} Sem
+                </button>
+              ))}
+            </nav>
+            <nav aria-label={`${semester} semester subjects`}>
+              {semesterSubjects.map((item) => (
                 <button
                   key={item}
                   className={item === subject ? "on" : ""}
