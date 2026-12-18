@@ -5,6 +5,12 @@ export const subjects = [
   "Operating Systems",
   "AI & Machine Learning",
   "Front End",
+  "Computer Networks and Security",
+  "Cloud Infrastructure and Services",
+  "Design and Analysis of Algorithms",
+  "Database Management Systems",
+  "Embedded Software Development",
+  "Deep Learning with Accelerating Computing",
 ];
 
 export const marks = [2, 4, "5/6", 8, 9];
