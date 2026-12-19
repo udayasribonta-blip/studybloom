@@ -16,8 +16,38 @@ header { display: flex; justify-content: space-between; align-items: center; gap
 .header-actions { display: flex; align-items: center; gap: 10px; }
 nav strong { align-self: center; }
 nav { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0; }
-.semester-nav { padding: 12px 0; border-bottom: 2px solid var(--soft); }
-.semester-nav button { padding: 10px 20px; }
+.semester-section, .subject-section { margin: 22px 0; }
+.semester-section h2, .subject-section h2 { margin: 0 0 12px; font-size: 1.3rem; }
+.semester-nav, .subject-grid { display: grid; gap: 12px; }
+.semester-nav { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.subject-grid { grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr)); }
+.semester-card, .subject-card {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 8px;
+  min-width: 0; text-align: left; border: 2px solid var(--soft); border-radius: 20px;
+  background: var(--card); padding: 16px; box-shadow: 0 4px 14px #6b488414;
+  transition: transform .18s, border-color .18s, box-shadow .18s;
+}
+.semester-card { background: linear-gradient(135deg, var(--card), color-mix(in srgb, var(--soft) 34%, var(--card))); }
+.semester-card.on, .subject-card.on {
+  border-color: var(--accent); color: var(--text);
+  background: color-mix(in srgb, var(--accent) 17%, var(--card));
+  box-shadow: 0 5px 18px color-mix(in srgb, var(--accent) 35%, transparent);
+}
+.semester-card:disabled { opacity: .62; cursor: default; }
+.semester-card:disabled:hover { transform: none; }
+.semester-icon, .subject-icon { font-size: 1.65rem; line-height: 1; }
+.subject-name { font-size: 1rem; line-height: 1.35; }
+.card-progress { display: block; width: 100%; margin-top: auto; }
+.progress-caption { display: block; font-size: .76rem; font-weight: 400; opacity: .8; }
+.progress-track { display: block; height: 7px; margin-top: 6px; border-radius: 999px; overflow: hidden; background: var(--soft); }
+.progress-track > span { display: block; height: 100%; border-radius: inherit; background: var(--accent); }
+.complete-question { margin-top: 12px; font-size: .85rem; }
+.complete-question[aria-pressed="true"] { background: var(--accent); color: #1b1430; }
+@media (max-width: 650px) {
+  .semester-nav { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .subject-grid { grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr)); }
+  .semester-card, .subject-card { padding: 12px; }
+}
 button { font: inherit; font-weight: 700; color: var(--text); background: var(--card);
   border: 2px solid var(--soft); border-radius: 999px; padding: 8px 14px; cursor: pointer; }
 button:hover { transform: translateY(-2px); }

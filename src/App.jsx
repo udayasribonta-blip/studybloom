@@ -392,6 +392,9 @@ function StudyTutor() {
   );
 }
 
+const subjectIcons = ["☕", "🔌", "📐", "⚙️", "🤖", "🌐", "📡", "☁️", "🧩", "🗃️", "💻", "🧠"];
+const questionKey = (item) => JSON.stringify([item.subject, item.id, item.q]);
+
 export default function App() {
   const [dark, setDark] = useState(false);
   const [appFullscreen, setAppFullscreen] = useState(false);
@@ -404,6 +407,38 @@ export default function App() {
   const [activePdf, setActivePdf] = useState(null);
   const [showPreviousPapers, setShowPreviousPapers] = useState(false);
   const [pdfMinimized, setPdfMinimized] = useState(false);
+  const [completed, setCompleted] = useState(() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem("studybloom-completed") || "[]");
+      return new Set(Array.isArray(saved) ? saved : []);
+    } catch {
+      return new Set();
+    }
+  });
+
+  useEffect(() => {
+    try {
+      localStorage.setItem("studybloom-completed", JSON.stringify([...completed]));
+    } catch {
+      // Progress remains available for this session if storage is unavailable.
+    }
+  }, [completed]);
+
+  const toggleCompleted = (item) => {
+    const key = questionKey(item);
+    setCompleted((previous) => {
+      const next = new Set(previous);
+      if (next.has(key)) next.delete(key);
+      else next.add(key);
+      return next;
+    });
+  };
+
+  const progressFor = (name) => {
+    const items = questions.filter((item) => item.subject === name);
+    const done = items.filter((item) => completed.has(questionKey(item))).length;
+    return { done, total: items.length, percent: items.length ? Math.round(done / items.length * 100) : 0 };
+  };
 
   const topics = importantTopics[subject] || [];
   const text = search.trim().toLowerCase();
@@ -515,33 +550,57 @@ export default function App() {
 
         {!text && (
           <>
-            <nav className="semester-nav" aria-label="Semester">
-              {["2-1", "2-2"].map((item) => (
+            <section className="semester-section" aria-label="Semester">
+              <h2>🌸 Choose a semester</h2>
+              <div className="semester-nav">
+              {["2-1", "2-2", "3-1", "3-2"].map((item) => (
                 <button
                   key={item}
-                  className={item === semester ? "on" : ""}
+                  className={`semester-card ${item === semester ? "on" : ""}`}
                   aria-pressed={item === semester}
+                  disabled={item.startsWith("3")}
                   onClick={() => selectSemester(item)}
                 >
-                  {item} Sem
+                  <span className="semester-icon" aria-hidden="true">{item.startsWith("2") ? "🌷" : "🌱"}</span>
+                  <strong>{item} Sem</strong>
+                  <small>{item.startsWith("3") ? "Coming soon" : `Year 2 · Semester ${item.slice(-1)}`}</small>
                 </button>
               ))}
-            </nav>
-            <nav aria-label={`${semester} semester subjects`}>
+              </div>
+            </section>
+            <section className="subject-section" aria-label={`${semester} semester subjects`}>
+              <h2>📚 Subjects</h2>
+              <div className="subject-grid">
               {semesterSubjects.map((item) => (
                 <button
                   key={item}
-                  className={item === subject ? "on" : ""}
+                  className={`subject-card ${item === subject ? "on" : ""}`}
+                  aria-pressed={item === subject}
                   onClick={() => {
                     setSubject(item);
                     setTopic("");
                     setShowPreviousPapers(false);
                   }}
                 >
-                  {item}
+                  <span className="subject-icon" aria-hidden="true">{subjectIcons[subjects.indexOf(item)] || "📖"}</span>
+                  <span className="subject-name">{item}</span>
+                  {(() => {
+                    const progress = progressFor(item);
+                    return (
+                      <span className="card-progress">
+                        <span className="progress-caption">
+                          {progress.total ? `${progress.done}/${progress.total} studied · ${progress.percent}%` : "No questions yet"}
+                        </span>
+                        <span className="progress-track" aria-hidden="true">
+                          <span style={{ width: `${progress.percent}%` }} />
+                        </span>
+                      </span>
+                    );
+                  })()}
                 </button>
               ))}
-            </nav>
+              </div>
+            </section>
 
             {subject !== "Front End" && (
               <nav>
@@ -716,6 +775,14 @@ export default function App() {
                 {item.imageLabel && <figcaption>{item.imageLabel}</figcaption>}
               </figure>
             )}
+            <button
+              type="button"
+              className="complete-question"
+              aria-pressed={completed.has(questionKey(item))}
+              onClick={() => toggleCompleted(item)}
+            >
+              {completed.has(questionKey(item)) ? "✓ Studied" : "○ Mark as studied"}
+            </button>
           </details>
         ))}
 
