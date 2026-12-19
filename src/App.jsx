@@ -553,17 +553,17 @@ export default function App() {
             <section className="semester-section" aria-label="Semester">
               <h2>🌸 Choose a semester</h2>
               <div className="semester-nav">
-              {["2-1", "2-2", "3-1", "3-2"].map((item) => (
+              {["2-1", "2-2", "3-1", "3-2", "4-1", "4-2"].map((item) => (
                 <button
                   key={item}
                   className={`semester-card ${item === semester ? "on" : ""}`}
                   aria-pressed={item === semester}
-                  disabled={item.startsWith("3")}
+                  disabled={!["2-1", "2-2"].includes(item)}
                   onClick={() => selectSemester(item)}
                 >
                   <span className="semester-icon" aria-hidden="true">{item.startsWith("2") ? "🌷" : "🌱"}</span>
                   <strong>{item} Sem</strong>
-                  <small>{item.startsWith("3") ? "Coming soon" : `Year 2 · Semester ${item.slice(-1)}`}</small>
+                  <small>{!["2-1", "2-2"].includes(item) ? "Coming soon" : `Year 2 · Semester ${item.slice(-1)}`}</small>
                 </button>
               ))}
               </div>
