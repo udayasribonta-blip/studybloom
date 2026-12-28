@@ -703,7 +703,7 @@ export default function App() {
               <details className="syllabus-module" key={module.title}>
                 <summary>{module.title}</summary>
                 <ul>{module.topics.map((topic) => <li key={topic}>{topic}</li>)}</ul>
-                <p><strong>Lab</strong> — {module.lab}</p>
+                {module.lab && <p><strong>Lab / Practice</strong> — {module.lab}</p>}
               </details>
             ))}
             {syllabusPdfs.length ? (

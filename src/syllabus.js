@@ -1,4 +1,7 @@
+import { courseHandouts } from "./course-handouts.js";
+
 export const syllabusModules = {
+  ...courseHandouts,
   "AI & Machine Learning": [
     {
       title: "M1 — What AI Is: Search and Classical AI",
