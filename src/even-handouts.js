@@ -347,6 +347,12 @@ export const evenHandouts = {
       ]
     },
     {
+      "title": "Cloud Security and IAM",
+      "topics": [
+        "Security-related topics are excluded from this outline"
+      ]
+    },
+    {
       "title": "CO6 — Modern Cloud-Native Patterns",
       "topics": [
         "Containers and Docker",
