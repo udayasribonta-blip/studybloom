@@ -1,6 +1,8 @@
+import { evenHandouts } from "./even-handouts.js";
 import { courseHandouts } from "./course-handouts.js";
 
 export const syllabusModules = {
+  ...evenHandouts,
   ...courseHandouts,
   "AI & Machine Learning": [
     {
