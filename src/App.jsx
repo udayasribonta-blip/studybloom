@@ -1,3 +1,5 @@
+import { syllabusModules } from "./syllabus.js";
+import syllabusFiles from "virtual:syllabus-library";
 import { useEffect, useState } from "react";
 import { subjects, marks, questions as base } from "./data.js";
 import { iot4 } from "./data4.js";
@@ -406,6 +408,7 @@ export default function App() {
   const [view, setView] = useState({ open: false, version: 0 });
   const [activePdf, setActivePdf] = useState(null);
   const [showPreviousPapers, setShowPreviousPapers] = useState(false);
+  const [showSyllabus, setShowSyllabus] = useState(false);
   const [pdfMinimized, setPdfMinimized] = useState(false);
   const [completed, setCompleted] = useState(() => {
     try {
@@ -442,6 +445,9 @@ export default function App() {
 
   const topics = importantTopics[subject] || [];
   const text = search.trim().toLowerCase();
+  const syllabusFolder = subjectFolders[subject] || subject.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+  const currentSyllabus = syllabusModules[subject] || [];
+  const syllabusPdfs = syllabusFiles.filter((pdf) => pdf.path[0] === syllabusFolder && pdf.path.length > 1);
   const browsingPapers = showPreviousPapers && !text && subject !== "Front End";
   const semesterSubjects = semester === "2-1" ? subjects.slice(0, 6) : subjects.slice(6);
 
@@ -452,6 +458,7 @@ export default function App() {
     setTopic("");
     setMark(2);
     setShowPreviousPapers(false);
+    setShowSyllabus(false);
   };
 
   const showAll = (open) => {
@@ -545,7 +552,7 @@ export default function App() {
           type="search"
           placeholder="🔍 Search a topic, e.g. overfitting"
           value={search}
-          onChange={(event) => setSearch(event.target.value)}
+          onChange={(event) => { setSearch(event.target.value); setShowSyllabus(false); }}
         />
 
         {!text && (
@@ -580,6 +587,7 @@ export default function App() {
                     setSubject(item);
                     setTopic("");
                     setShowPreviousPapers(false);
+                    setShowSyllabus(false);
                   }}
                 >
                   <span className="subject-icon" aria-hidden="true">{subjectIcons[subjects.indexOf(item)] || "📖"}</span>
@@ -602,12 +610,24 @@ export default function App() {
               </div>
             </section>
 
+            <nav>
+              <button
+                className={showSyllabus ? "on" : ""}
+                type="button"
+                aria-pressed={showSyllabus}
+                onClick={() => { setShowSyllabus(!showSyllabus); setShowPreviousPapers(false) }}
+              >
+                📘 Syllabus / Handouts
+              </button>
+            </nav>
+
             {subject !== "Front End" && (
               <nav>
                 <button
                   className={showPreviousPapers ? "on" : ""}
                   onClick={() => {
                     setShowPreviousPapers(!showPreviousPapers);
+                    setShowSyllabus(false);
                     setTopic("");
                   }}
                 >
@@ -650,7 +670,7 @@ export default function App() {
           </>
         )}
 
-        {!text && subject === "Front End" && (
+        {!text && !showSyllabus && subject === "Front End" && (
           <section className="pdf-library" aria-labelledby="pdf-library-title">
             <h2 id="pdf-library-title">📚 Front End Study PDFs</h2>
             <p>Exam time lo mee lab reference PDFs ikkada open chesi chaduvukovachu.</p>
@@ -676,6 +696,33 @@ export default function App() {
           </section>
         )}
 
+        {showSyllabus && !text && (
+          <section className="pdf-library" aria-labelledby="syllabus-title">
+            <h2 id="syllabus-title">📘 {subject} — Syllabus / Handouts</h2>
+            {currentSyllabus.map((module) => (
+              <details className="syllabus-module" key={module.title}>
+                <summary>{module.title}</summary>
+                <ul>{module.topics.map((topic) => <li key={topic}>{topic}</li>)}</ul>
+                <p><strong>Lab</strong> — {module.lab}</p>
+              </details>
+            ))}
+            {syllabusPdfs.length ? (
+              <ul>
+                {syllabusPdfs.map((pdf) => (
+                  <li key={pdf.path.join("/")}>
+                    <button className="paper-link" type="button" onClick={() => openPdf({
+                      title: pdf.title,
+                      file: pdf.path.at(-1),
+                      folder: ["syllabus", ...pdf.path.slice(0, -1)].join("/"),
+                    })}>📄 {pdf.title}</button>
+                  </li>
+                ))}
+              </ul>
+            ) : currentSyllabus.length === 0 && <p className="pdf-empty">No syllabus handouts added for this subject yet.</p>}
+            <button type="button" onClick={() => setShowSyllabus(false)}>← Back to Questions</button>
+          </section>
+        )}
+
         {browsingPapers && (
           <section className="pdf-library" aria-labelledby="previous-papers-title">
             <h2 id="previous-papers-title">📚 {subject} — Previous Question Papers</h2>
@@ -696,7 +743,7 @@ export default function App() {
           </section>
         )}
 
-        {!browsingPapers && list.length > 0 && (
+        {!browsingPapers && !showSyllabus && list.length > 0 && (
           <nav>
             <button onClick={() => showAll(!view.open)}>
               {view.open ? "➖ Collapse all" : "➕ Expand all"}
@@ -704,7 +751,7 @@ export default function App() {
           </nav>
         )}
 
-        {!browsingPapers && list.map((item) => (
+        {!browsingPapers && !showSyllabus && list.map((item) => (
           <details key={`${item.id}-${view.version}`} open={view.open}>
             <summary>
               {item.q}
@@ -786,7 +833,7 @@ export default function App() {
           </details>
         ))}
 
-        {!browsingPapers && list.length === 0 && !(subject === "Front End" && !text) && (
+        {!browsingPapers && !showSyllabus && list.length === 0 && !(subject === "Front End" && !text) && (
           <p className="empty">
             {text
               ? "No results found 🥺"
