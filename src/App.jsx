@@ -52,6 +52,16 @@ const importantTopics = {
   "AI & Machine Learning": [],
 };
 
+const frontEndProjects = [
+  { title: "Git VCS Lab", repo: "git-vcs-lab" },
+  { title: "NovaCart E-commerce", repo: "novacart-ecommerce" },
+  { title: "Quiz App React", repo: "quiz-app-react" },
+  { title: "Personal Expense Management System", repo: "personal-expense-management-system" },
+  { title: "Y25 LE", repo: "y25-le" },
+  { title: "HTML Project", repo: "HTML-Project" },
+  { title: "Desktop Tutorial", repo: "desktop-tutorial" },
+];
+
 const frontEndPdfs = [
   { title: "FEDF DB-M4 (Part-1)", file: "FEDF DB-M4 (Part-1).pdf" },
   { title: "FEDF DB-M4 (Part-2)", file: "FEDF DB-M4 (Part-2).pdf" },
@@ -670,6 +680,22 @@ export default function App() {
             </nav>
             )}
           </>
+        )}
+
+        {!text && !showSyllabus && subject === "Front End" && (
+          <section className="pdf-library" aria-labelledby="front-end-projects-title">
+            <h2 id="front-end-projects-title">🌐 My Projects</h2>
+            <p>Explore my project repositories on GitHub.</p>
+            <ul>
+              {frontEndProjects.map((project) => (
+                <li key={project.repo}>
+                  <a href={"https://github.com/udayasribonta-blip/" + project.repo} target="_blank" rel="noopener noreferrer">
+                    📂 {project.title} — GitHub Repository ↗
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </section>
         )}
 
         {!text && !showSyllabus && subject === "Front End" && (
