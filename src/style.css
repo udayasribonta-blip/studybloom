@@ -385,4 +385,3 @@ body.dark .gantt-block:nth-child(even) { background: #7555ad; color: #fff; }
 .project-icon[data-project="personal-expense-management-system"] { background: linear-gradient(135deg,#14b8a6,#087d75); }
 .project-icon[data-project="y25-le"] { background: linear-gradient(135deg,#0ea5e9,#2563eb); }
 .project-icon[data-project="HTML-Project"] { background: linear-gradient(135deg,#f59e0b,#d65a16); }
-.project-icon[data-project="desktop-tutorial"] { background: linear-gradient(135deg,#6366f1,#4338ca); }

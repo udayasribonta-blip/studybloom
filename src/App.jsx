@@ -60,7 +60,6 @@ const projectIcons = {
   "personal-expense-management-system": "M3 7h17v13H3z M3 7l13-4v4 M15 12h6v5h-6z",
   "y25-le": "M4 20V10 M10 20V5 M16 20v-8 M3 21h18",
   "HTML-Project": "M8 7l-5 5 5 5 M16 7l5 5-5 5 M14 4l-4 16",
-  "desktop-tutorial": "M3 4h18v13H3z M8 21h8 M12 17v4"
 };
 
 function ProjectIcon({ repo }) {
@@ -80,7 +79,6 @@ const frontEndProjects = [
   { title: "Personal Expense Management System", repo: "personal-expense-management-system" },
   { title: "Y25 LE", repo: "y25-le" },
   { title: "HTML Project", repo: "HTML-Project" },
-  { title: "Desktop Tutorial", repo: "desktop-tutorial" },
 ];
 
 const frontEndPdfs = [
