@@ -653,6 +653,7 @@ export default function App() {
               </nav>
             )}
 
+            {subject !== "Front End" && (
             <nav>
               {marks.map((item) => (
                 <button
@@ -667,13 +668,14 @@ export default function App() {
                 </button>
               ))}
             </nav>
+            )}
           </>
         )}
 
         {!text && !showSyllabus && subject === "Front End" && (
           <section className="pdf-library" aria-labelledby="pdf-library-title">
             <h2 id="pdf-library-title">📚 Front End Study PDFs</h2>
-            <p>Exam time lo mee lab reference PDFs ikkada open chesi chaduvukovachu.</p>
+            <p>Open and read your lab reference PDFs here during exam preparation.</p>
             {frontEndPdfs.length > 0 ? (
               <ul>
                 {frontEndPdfs.map((pdf) => (
