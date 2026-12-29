@@ -596,9 +596,9 @@ export default function App() {
                     const progress = progressFor(item);
                     return (
                       <span className="card-progress">
-                        <span className="progress-caption">
+                        {item !== "Front End" && <span className="progress-caption">
                           {progress.total ? `${progress.done}/${progress.total} studied · ${progress.percent}%` : "No questions yet"}
-                        </span>
+                        </span>}
                         <span className="progress-track" aria-hidden="true">
                           <span style={{ width: `${progress.percent}%` }} />
                         </span>
