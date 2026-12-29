@@ -85,6 +85,12 @@ const frontEndPdfs = [
   { title: "Online Quiz App", file: "Online_Quiz_App.pdf" },
 ];
 
+const frontEndPdfGroups = [
+  { title: "Database · Module 4", files: frontEndPdfs.filter((pdf) => pdf.title.includes("DB-M4")) },
+  { title: "React · Module 3", files: frontEndPdfs.filter((pdf) => pdf.title.includes("React")) },
+  { title: "Other resources", files: frontEndPdfs.filter((pdf) => !pdf.title.includes("DB-M4") && !pdf.title.includes("React")) },
+];
+
 const previousPapers = {
   "OOPs through Java": [
     { title: "Java Previous Question Papers", file: "Java-Papers.pdf" },
@@ -688,15 +694,19 @@ export default function App() {
         )}
 
         {!text && !showSyllabus && subject === "Front End" && (
-          <section className="pdf-library" aria-labelledby="front-end-projects-title">
+          <section className="pdf-library project-showcase" aria-labelledby="front-end-projects-title">
             <h2 id="front-end-projects-title">🌐 My Projects</h2>
             <p>Explore my project repositories on GitHub.</p>
-            <ul>
-              {frontEndProjects.map((project) => (
+            <ul className="project-card-grid">
+              {frontEndProjects.map((project, index) => (
                 <li key={project.repo}>
-                  <a href={"https://github.com/udayasribonta-blip/" + project.repo} target="_blank" rel="noopener noreferrer">
-                    📂 {project.title} — GitHub Repository ↗
-                  </a>
+                  <article className="project-card">
+                    <span className="project-number">PROJECT {String(index + 1).padStart(2, "0")}</span>
+                    <h3>{project.title}</h3>
+                    <a href={"https://github.com/udayasribonta-blip/" + project.repo} target="_blank" rel="noopener noreferrer">
+                      GitHub Repository ↗
+                    </a>
+                  </article>
                 </li>
               ))}
             </ul>
@@ -704,25 +714,24 @@ export default function App() {
         )}
 
         {!text && !showSyllabus && subject === "Front End" && (
-          <section className="pdf-library" aria-labelledby="pdf-library-title">
+          <section className="pdf-library resource-library" aria-labelledby="pdf-library-title">
             <h2 id="pdf-library-title">📚 Front End Study PDFs</h2>
             <p>Open and read your lab reference PDFs here during exam preparation.</p>
             {frontEndPdfs.length > 0 ? (
-              <ul>
-                {frontEndPdfs.map((pdf) => (
-                  <li key={pdf.file}>
-                    <a
-                      href={getPdfPath(pdf)}
-                      onClick={(event) => {
-                        event.preventDefault();
-                        openPdf(pdf);
-                      }}
-                    >
-                      📄 {pdf.title}
-                    </a>
-                  </li>
-                ))}
-              </ul>
+              frontEndPdfGroups.filter((group) => group.files.length > 0).map((group, index) => (
+                <details className="resource-group" key={group.title} open={index === 0}>
+                  <summary><span>{group.title}</span><small>{group.files.length} PDFs</small></summary>
+                  <ul className="resource-card-grid">
+                    {group.files.map((pdf) => (
+                      <li key={pdf.file}>
+                        <a href={getPdfPath(pdf)} onClick={(event) => { event.preventDefault(); openPdf(pdf); }}>
+                          <span>📄 {pdf.title}</span><small>Open PDF →</small>
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                </details>
+              ))
             ) : (
               <p className="pdf-empty">PDFs inka add cheyaledu. Mee files vachaka ikkada list lo add chestha.</p>
             )}
