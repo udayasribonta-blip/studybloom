@@ -599,9 +599,9 @@ export default function App() {
                         {item !== "Front End" && <span className="progress-caption">
                           {progress.total ? `${progress.done}/${progress.total} studied · ${progress.percent}%` : "No questions yet"}
                         </span>}
-                        <span className="progress-track" aria-hidden="true">
+                        {item !== "Front End" && <span className="progress-track" aria-hidden="true">
                           <span style={{ width: `${progress.percent}%` }} />
-                        </span>
+                        </span>}
                       </span>
                     );
                   })()}
