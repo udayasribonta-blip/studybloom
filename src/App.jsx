@@ -53,6 +53,26 @@ const importantTopics = {
   "AI & Machine Learning": [],
 };
 
+const projectIcons = {
+  "git-vcs-lab": "M6 3v12a4 4 0 0 0 4 4h3 M6 8h7a4 4 0 0 1 4 4v2 M4 3a2 2 0 1 0 4 0a2 2 0 1 0 -4 0 M15 16a2 2 0 1 0 4 0a2 2 0 1 0 -4 0 M13 19a2 2 0 1 0 4 0a2 2 0 1 0 -4 0",
+  "novacart-ecommerce": "M3 4h3l2 11h10l3-8H7 M9 20h.01 M18 20h.01",
+  "quiz-app-react": "M5 3h14v18H5z M9 8h6 M9 12h6 M9 16h3",
+  "personal-expense-management-system": "M3 7h17v13H3z M3 7l13-4v4 M15 12h6v5h-6z",
+  "y25-le": "M4 20V10 M10 20V5 M16 20v-8 M3 21h18",
+  "HTML-Project": "M8 7l-5 5 5 5 M16 7l5 5-5 5 M14 4l-4 16",
+  "desktop-tutorial": "M3 4h18v13H3z M8 21h8 M12 17v4"
+};
+
+function ProjectIcon({ repo }) {
+  return (
+    <span className="project-icon" data-project={repo} aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+        <path d={projectIcons[repo] || "M8 7l-5 5 5 5 M16 7l5 5-5 5"} />
+      </svg>
+    </span>
+  );
+}
+
 const frontEndProjects = [
   { title: "Git VCS Lab", repo: "git-vcs-lab" },
   { title: "NovaCart E-commerce", repo: "novacart-ecommerce" },
@@ -427,6 +447,7 @@ export default function App() {
   const [activePdf, setActivePdf] = useState(null);
   const [showPreviousPapers, setShowPreviousPapers] = useState(false);
   const [showSyllabus, setShowSyllabus] = useState(false);
+  const [frontEndPdfTab, setFrontEndPdfTab] = useState(0);
   const [pdfMinimized, setPdfMinimized] = useState(false);
   const [completed, setCompleted] = useState(() => {
     try {
@@ -701,7 +722,7 @@ export default function App() {
               {frontEndProjects.map((project, index) => (
                 <li key={project.repo}>
                   <article className="project-card">
-                    <span className="project-number">PROJECT {String(index + 1).padStart(2, "0")}</span>
+                    <div className="project-card-heading"><ProjectIcon repo={project.repo} /><span className="project-number">PROJECT {String(index + 1).padStart(2, "0")}</span></div>
                     <h3>{project.title}</h3>
                     <a href={"https://github.com/udayasribonta-blip/" + project.repo} target="_blank" rel="noopener noreferrer">
                       GitHub Repository ↗
@@ -718,20 +739,23 @@ export default function App() {
             <h2 id="pdf-library-title">📚 Front End Study PDFs</h2>
             <p>Open and read your lab reference PDFs here during exam preparation.</p>
             {frontEndPdfs.length > 0 ? (
-              frontEndPdfGroups.filter((group) => group.files.length > 0).map((group, index) => (
-                <details className="resource-group" key={group.title} open={index === 0}>
-                  <summary><span>{group.title}</span><small>{group.files.length} PDFs</small></summary>
-                  <ul className="resource-card-grid">
-                    {group.files.map((pdf) => (
-                      <li key={pdf.file}>
-                        <a href={getPdfPath(pdf)} onClick={(event) => { event.preventDefault(); openPdf(pdf); }}>
-                          <span>📄 {pdf.title}</span><small>Open PDF →</small>
-                        </a>
-                      </li>
-                    ))}
-                  </ul>
-                </details>
-              ))
+              <>
+                <div className="resource-tabs" aria-label="PDF modules">
+                  {frontEndPdfGroups.map((group, index) => (
+                    <button type="button" key={group.title} aria-pressed={frontEndPdfTab === index}
+                      onClick={() => setFrontEndPdfTab(index)}>{group.title}</button>
+                  ))}
+                </div>
+                <ul className="resource-card-grid">
+                  {frontEndPdfGroups[frontEndPdfTab].files.map((pdf) => (
+                    <li key={pdf.file}>
+                      <a href={getPdfPath(pdf)} onClick={(event) => { event.preventDefault(); openPdf(pdf); }}>
+                        <span>📄 {pdf.title}</span><small>Open PDF →</small>
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </>
             ) : (
               <p className="pdf-empty">PDFs inka add cheyaledu. Mee files vachaka ikkada list lo add chestha.</p>
             )}
