@@ -319,3 +319,18 @@ body.dark .gantt-block:nth-child(even) { background: #7555ad; color: #fff; }
 .syllabus-module summary { cursor: pointer; font-weight: 700; line-height: 1.5; }
 .syllabus-module ul { list-style: disc; padding-left: 24px; }
 .syllabus-module li + li { margin-top: 6px; }
+.header-actions { flex-wrap: wrap; justify-content: flex-end; }
+.about-studybloom { margin: 24px 0; text-align: left; }
+.about-intro, .about-grid article {
+  background: var(--card);
+  border: 2px solid var(--soft);
+  border-radius: 20px;
+  padding: clamp(16px, 3vw, 28px);
+}
+.about-intro { margin: 18px 0; }
+.about-eyebrow { color: var(--text); opacity: .75; font-weight: 700; }
+.about-intro h2 { margin: 8px 0; font-size: clamp(1.5rem, 3vw, 2.2rem); }
+.about-studybloom p, .about-studybloom li { line-height: 1.6; }
+.about-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(250px, 100%), 1fr)); gap: 14px; }
+.about-grid h3 { margin-top: 0; }
+.about-grid ul { padding-left: 20px; margin-bottom: 0; }

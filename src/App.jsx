@@ -1,3 +1,4 @@
+import AboutStudyBloom from "./AboutStudyBloom.jsx";
 import { syllabusModules } from "./syllabus.js";
 import syllabusFiles from "virtual:syllabus-library";
 import { useEffect, useState } from "react";
@@ -408,6 +409,7 @@ const subjectIcons = ["☕", "🔌", "📐", "⚙️", "🤖", "🌐", "📡", "
 const questionKey = (item) => JSON.stringify([item.subject, item.id, item.q]);
 
 export default function App() {
+  const [showAbout, setShowAbout] = useState(false);
   const [dark, setDark] = useState(false);
   const [appFullscreen, setAppFullscreen] = useState(false);
   const [semester, setSemester] = useState("2-1");
@@ -549,6 +551,7 @@ export default function App() {
         <header>
           <h1>StudyBloom 🌷</h1>
           <div className="header-actions">
+            <button type="button" aria-pressed={showAbout} onClick={() => setShowAbout(!showAbout)}>ℹ️ About</button>
             <button onClick={toggleAppFullscreen}>
               {appFullscreen ? "↙ Exit Full Screen" : "⛶ Full Screen"}
             </button>
@@ -558,6 +561,8 @@ export default function App() {
           </div>
         </header>
 
+        {showAbout ? <AboutStudyBloom onBack={() => setShowAbout(false)} /> : (
+          <>
         <input
           type="search"
           placeholder="🔍 Search a topic, e.g. overfitting"
@@ -869,6 +874,8 @@ export default function App() {
           </p>
         )}
         <StudyTutor />
+          </>
+        )}
       </main>
       {activePdf && (
         <section
